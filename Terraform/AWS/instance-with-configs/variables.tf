@@ -23,13 +23,13 @@ variable "key_pair_name" {
 }
 
 variable "private_key_path" {
-  description = "Path to the private key file"
-  default     = "keys/vyos_demo_private_key.pem"
+  description = "Path to the SSH private key file (no default: generate your own, see readme)"
+  type        = string
 }
 
 variable "public_key_path" {
-  description = "Path to the private key file"
-  default     = "keys/vyos_demo_public_key.pem"
+  description = "Path to the SSH public key file (no default: generate your own, see readme)"
+  type        = string
 }
 
 variable "vpc_name" {

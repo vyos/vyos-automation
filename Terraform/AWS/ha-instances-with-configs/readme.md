@@ -73,11 +73,13 @@ Alternatively, you can hardcode the latest AMI ID for your region in `variables.
 
 ### Generate SSH keypair
 
-A demo key is included in the `keys/` folder. To generate your own:
+No key pair is bundled with this template. Generate your own outside the repository and use it for the deployment:
 
 ```sh
-ssh-keygen -b 2048 -t rsa -m PEM -f keys/vyos_custom_key.pem
+ssh-keygen -b 2048 -t rsa -m PEM -f ~/.ssh/vyos_key
 ```
+
+Terraform asks for `public_key_path` (absolute path to `~/.ssh/vyos_key.pub`) and `private_key_path` (absolute path to `~/.ssh/vyos_key`) on `terraform apply`, or you can set them in `terraform.tfvars`.
 
 ## Project Structure
 
@@ -87,9 +89,6 @@ ssh-keygen -b 2048 -t rsa -m PEM -f keys/vyos_custom_key.pem
 │   ├── on-prem-vyos-config.txt
 │   ├── vyos_01_user_data.tfpl
 │   └── vyos_02_user_data.tfpl
-├── keys/
-│   ├── vyos_lab_private_key.pem
-│   └── vyos_lab_public_key.pem
 ├── main.tf
 ├── network.tf
 ├── security_groups.tf
@@ -146,7 +145,7 @@ Follow these steps to initialize, plan, apply, and manage your infrastructure wi
 
 To manage the VyOS instance, use the `vyos_public_ip` from `terraform output`:
 ```sh
-ssh vyos@<vyos_public_ip> -i keys/vyos_lab_private_key.pem
+ssh vyos@<vyos_public_ip> -i ~/.ssh/vyos_key
 ```
 The on-premises VyOS configuration can be found in `files/on-prem-vyos-config.txt`
 

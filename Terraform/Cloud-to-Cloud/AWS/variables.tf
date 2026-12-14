@@ -28,13 +28,13 @@ variable "key_pair_name" {
 }
 
 variable "private_key_path" {
-  description = "Path to the private key file"
-  default     = "keys/vyos_lab_private_key.pem"
+  description = "Path to the SSH private key file (no default: generate your own, see readme)"
+  type        = string
 }
 
 variable "public_key_path" {
-  description = "Path to the private key file"
-  default     = "keys/vyos_lab_public_key.pem"
+  description = "Path to the SSH public key file (no default: generate your own, see readme)"
+  type        = string
 }
 
 # Transit VPC and Subnets

@@ -64,13 +64,14 @@ Alternatively, you can hardcode the latest AMI ID for your region in `variables.
 
 ### Generate SSH keypair
 
-A demo SSH keypair is included in the `keys/` folder.
-
-To generate a new key (optional):
+No key pair is bundled with this template. Generate your own outside the repository and use it for the deployment:
 
 ```sh
-ssh-keygen -b 2048 -t rsa -m PEM -f keys/vyos_custom_key.pem
+ssh-keygen -b 2048 -t rsa -m PEM -f ~/.ssh/vyos_key
 ```
+
+Terraform asks for `public_key_path` (absolute path to `~/.ssh/vyos_key.pub`) and `private_key_path` (absolute path to `~/.ssh/vyos_key`) on `terraform apply`, or you can set them in `terraform.tfvars`.
+
  
 ### Azure Requirements
 
@@ -100,7 +101,6 @@ az group show --name exampleGroup
 ```
 
 - Terraform installed. [Installation link](https://developer.hashicorp.com/terraform/tutorials/aws-get-started/install-cli)
-
 
 ## Usage
 
@@ -154,7 +154,7 @@ This will display the management IP and test results for the VyOS instance.
 
 To manage the VyOS instance, use the `vyos_public_ip` from `terraform output`:
 ```sh
-ssh vyos@<vyos_public_ip> -i keys/vyos_custom_key.pem
+ssh vyos@<vyos_public_ip> -i ~/.ssh/vyos_key
 ```
 ## Post-Deployment Configuration
 
