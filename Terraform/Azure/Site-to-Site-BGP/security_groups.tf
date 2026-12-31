@@ -3,95 +3,21 @@ resource "azurerm_network_security_group" "VyOS" {
   location            = var.location
   resource_group_name = var.resource_group
   tags                = var.tags
+}
 
-  # For SSH Traffic
-  security_rule {
-    name                       = "SSH"
-    priority                   = 101
-    direction                  = "Inbound"
-    access                     = "Allow"
-    protocol                   = "Tcp"
-    source_port_range          = "*"
-    destination_port_range     = "22"
-    source_address_prefix      = "*"
-    destination_address_prefix = "*"
-  }
+# Inbound rules for the VyOS public NIC (defined in locals.tf).
+resource "azurerm_network_security_rule" "vyos_public_inbound" {
+  for_each = local.vyos_public_nsg_rules
 
-  # For Wireguard Traffic
-  security_rule {
-    name                       = "Wireguard"
-    priority                   = 102
-    direction                  = "Inbound"
-    access                     = "Allow"
-    protocol                   = "Udp"
-    source_port_range          = "*"
-    destination_port_range     = "51820"
-    source_address_prefix      = "*"
-    destination_address_prefix = "*"
-  }
-
-  # For OpenVPN Traffic
-  security_rule {
-    name                       = "OpenVPN"
-    priority                   = 103
-    direction                  = "Inbound"
-    access                     = "Allow"
-    protocol                   = "Udp"
-    source_port_range          = "*"
-    destination_port_range     = "1194"
-    source_address_prefix      = "*"
-    destination_address_prefix = "*"
-  }
-
-  # For ESP Traffic
-  security_rule {
-    name                       = "ESP"
-    priority                   = 104
-    direction                  = "Inbound"
-    access                     = "Allow"
-    protocol                   = "Esp"
-    source_port_range          = "*"
-    destination_port_range     = "*"
-    source_address_prefix      = "*"
-    destination_address_prefix = "*"
-  }
-
-  # For IKE Traffic
-  security_rule {
-    name                       = "IKE"
-    priority                   = 105
-    direction                  = "Inbound"
-    access                     = "Allow"
-    protocol                   = "Udp"
-    source_port_range          = "*"
-    destination_port_range     = "500"
-    source_address_prefix      = "*"
-    destination_address_prefix = "*"
-  }
-
-  # For IPSEC Traffic
-  security_rule {
-    name                       = "IPSEC"
-    priority                   = 106
-    direction                  = "Inbound"
-    access                     = "Allow"
-    protocol                   = "Udp"
-    source_port_range          = "*"
-    destination_port_range     = "1701"
-    source_address_prefix      = "*"
-    destination_address_prefix = "*"
-  }
-
-  # For NAT Traversal
-  security_rule {
-    name                       = "NAT_Traversal"
-    priority                   = 107
-    direction                  = "Inbound"
-    access                     = "Allow"
-    protocol                   = "Udp"
-    source_port_range          = "*"
-    destination_port_range     = "4500"
-    source_address_prefix      = "*"
-    destination_address_prefix = "*"
-  }
+  name                        = each.key
+  priority                    = each.value.priority
+  direction                   = "Inbound"
+  access                      = "Allow"
+  protocol                    = each.value.protocol
+  source_port_range           = "*"
+  destination_port_range      = each.value.port
+  source_address_prefix       = each.value.source
+  destination_address_prefix  = "*"
+  resource_group_name         = var.resource_group
+  network_security_group_name = azurerm_network_security_group.VyOS.name
 }

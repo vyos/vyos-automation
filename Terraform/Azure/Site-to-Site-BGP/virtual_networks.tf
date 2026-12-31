@@ -4,10 +4,7 @@ resource "azurerm_virtual_network" "azure_vnet_01" {
   address_space       = [var.vnet_01_address_prefix]
   location            = var.location
   resource_group_name = var.resource_group
-  depends_on = [
-    var.resource_group
-  ]
-  tags = var.tags
+  tags                = var.tags
 }
 
 # Net 01 Subnet Private
@@ -42,15 +39,17 @@ resource "azurerm_route_table" "azure_vnet_01_vyos_01_route" {
   name                          = join("-", [var.prefix, var.vnet_01_name, "VyOS", "01", "route"])
   resource_group_name           = var.resource_group
   location                      = var.location
-  disable_bgp_route_propagation = false
+  bgp_route_propagation_enabled = true
   tags                          = var.tags
+}
 
-  route {
-    name                   = "Default"
-    address_prefix         = "0.0.0.0/0"
-    next_hop_type          = "VirtualAppliance"
-    next_hop_in_ip_address = azurerm_network_interface.azure_vnet_01_vyos_01_nic_priv.private_ip_address
-  }
+resource "azurerm_route" "azure_vnet_01_default_via_vyos_01" {
+  name                   = "Default"
+  resource_group_name    = var.resource_group
+  route_table_name       = azurerm_route_table.azure_vnet_01_vyos_01_route.name
+  address_prefix         = "0.0.0.0/0"
+  next_hop_type          = "VirtualAppliance"
+  next_hop_in_ip_address = azurerm_network_interface.azure_vnet_01_vyos_01_nic_priv.private_ip_address
 }
 
 # Assosiate route table to subnet
@@ -63,11 +62,11 @@ resource "azurerm_subnet_route_table_association" "azure_vnet_vpn_net_assosiatio
 
 # VyOS-01 Pub-NIC
 resource "azurerm_network_interface" "azure_vnet_01_vyos_01_nic_pub" {
-  name                 = join("-", [var.prefix, var.vnet_01_name, "VyOS", "01", "pub", "NIC"])
-  location             = var.location
-  resource_group_name  = var.resource_group
-  enable_ip_forwarding = true
-  tags                 = var.tags
+  name                  = join("-", [var.prefix, var.vnet_01_name, "VyOS", "01", "pub", "NIC"])
+  location              = var.location
+  resource_group_name   = var.resource_group
+  ip_forwarding_enabled = true
+  tags                  = var.tags
 
   ip_configuration {
     name                          = "external-01"
@@ -75,29 +74,21 @@ resource "azurerm_network_interface" "azure_vnet_01_vyos_01_nic_pub" {
     private_ip_address_allocation = "Dynamic"
     public_ip_address_id          = azurerm_public_ip.azure_vnet_01_public_address.id
   }
-
-  depends_on = [
-    azurerm_virtual_network.azure_vnet_01
-  ]
 }
 
 # VyOS-01 Priv-NIC
 resource "azurerm_network_interface" "azure_vnet_01_vyos_01_nic_priv" {
-  name                 = join("-", [var.prefix, var.vnet_01_name, "VyOS", "01", "priv", "NIC"])
-  location             = var.location
-  resource_group_name  = var.resource_group
-  enable_ip_forwarding = true
-  tags                 = var.tags
+  name                  = join("-", [var.prefix, var.vnet_01_name, "VyOS", "01", "priv", "NIC"])
+  location              = var.location
+  resource_group_name   = var.resource_group
+  ip_forwarding_enabled = true
+  tags                  = var.tags
 
   ip_configuration {
     name                          = "internal-01"
     subnet_id                     = azurerm_subnet.azure_vnet_01_priv_subnet.id
     private_ip_address_allocation = "Dynamic"
   }
-
-  depends_on = [
-    azurerm_virtual_network.azure_vnet_01
-  ]
 }
 
 # VyOS 01 Security Group Assosiation
