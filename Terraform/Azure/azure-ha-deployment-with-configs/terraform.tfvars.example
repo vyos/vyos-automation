@@ -1,0 +1,16 @@
+# Copy to terraform.tfvars (git-ignored) and adjust.
+# admin_password and ipsec_psk are prompted by Terraform, or set them as
+# environment variables: export TF_VAR_admin_password='...' TF_VAR_ipsec_psk='...'
+
+location       = "westeurope"
+resource_group = "vyos-ha-rg"
+
+# Optional
+# subscription_id    = "00000000-0000-0000-0000-000000000000" # or export ARM_SUBSCRIPTION_ID
+# prefix             = "vyos-ha"
+# ssh_allowed_cidr   = "198.51.100.10/32"  # default: your auto-detected public IP
+# ipsec_allowed_cidr = "*"                 # restrict if you know your on-prem ISP range
+# on_prem_ipsec_id   = "VyOS_On-Prem"      # must match local-id on the on-prem VyOS
+# image_version      = "1.5.1"
+# vyos_vm_size       = "Standard_D2s_v5"
+# vyos_zones         = ["1", "2"]          # [] in regions without availability zones
