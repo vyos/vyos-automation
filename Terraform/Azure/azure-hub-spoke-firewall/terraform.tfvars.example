@@ -1,0 +1,19 @@
+# Copy to terraform.tfvars (git-ignored) and adjust.
+# admin_password and ipsec_psk are prompted, or set:
+#   export TF_VAR_admin_password='...' TF_VAR_ipsec_psk='...'
+
+location       = "westeurope"
+resource_group = "vyos-hub-rg"
+
+# On-prem LAN(s) behind the on-prem VyOS
+on_prem_prefixes = ["192.168.0.0/16"]
+
+# Optional
+# subscription_id    = "00000000-0000-0000-0000-000000000000" # or export ARM_SUBSCRIPTION_ID
+# prefix             = "vyos-hub"
+# ssh_allowed_cidr   = "198.51.100.10/32"   # default: your auto-detected public IP
+# ipsec_allowed_cidr = "*"
+# on_prem_ipsec_id   = "VyOS_On-Prem"
+vyos_vm_size       = "Standard_DS3_v2"    # needs 3 NICs + accelerated networking
+# vyos_zones         = ["1", "2"]           # [] in regions without availability zones
+# deploy_test_vms    = true

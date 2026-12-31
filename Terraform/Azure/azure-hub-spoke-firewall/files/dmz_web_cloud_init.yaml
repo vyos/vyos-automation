@@ -1,0 +1,7 @@
+#cloud-config
+# Sample DMZ web server. Outbound HTTP/HTTPS goes through VyOS, which may still be
+# booting when this VM starts, so apt is retried for up to 10 minutes.
+runcmd:
+  - [ bash, -c, "for i in $(seq 1 60); do apt-get update && break; sleep 10; done" ]
+  - [ bash, -c, "DEBIAN_FRONTEND=noninteractive apt-get install -y nginx" ]
+  - [ bash, -c, "echo '<h1>DMZ web server published through VyOS on Azure</h1>' > /var/www/html/index.html" ]
